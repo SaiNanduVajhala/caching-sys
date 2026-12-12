@@ -7,14 +7,21 @@ logger = logging.getLogger(__name__)
 
 class EmbeddingService:
     def __init__(self):
-        """Initialize the embedding model (sentence-transformers)"""
-        logger.info("Loading embedding model...")
-        self.model = SentenceTransformer('all-MiniLM-L6-v2')
-        logger.info("Embedding model loaded")
+        """Initialize the embedding service (model loaded lazily on first use)."""
+        self._model = None
+
+    def _get_model(self):
+        """Lazy-load the embedding model."""
+        if self._model is None:
+            logger.info("Loading embedding model...")
+            self._model = SentenceTransformer('all-MiniLM-L6-v2')
+            logger.info("Embedding model loaded")
+        return self._model
 
     def embed(self, text: str) -> List[float]:
         """Convert text to embedding vector"""
-        embedding = self.model.encode(text, convert_to_tensor=False)
+        model = self._get_model()
+        embedding = model.encode(text, convert_to_tensor=False)
         return embedding.tolist()
 
     def similarity(self, embedding1: List[float], embedding2: List[float]) -> float:

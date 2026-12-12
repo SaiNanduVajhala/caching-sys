@@ -35,3 +35,4 @@ class MetricsResponse(BaseModel):
     total_tokens_saved: int
     total_cost_saved: float
     avg_similarity: float
+    cached_prompts: int = 0
