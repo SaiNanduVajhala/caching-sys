@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Runtime artifacts
+*.log
+*.pid
+
+# Local backups and generated artifacts
+*.bak
+*.backup
+dashboard-backup/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

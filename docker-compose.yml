@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: prompt-cache-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - cache-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: prompt-cache-api
+    ports:
+      - "5000:5000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - SIMILARITY_THRESHOLD=0.85
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./app:/app
+    networks:
+      - cache-network
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: prompt-cache-dashboard
+    ports:
+      - "8000:8000"
+    environment:
+      - API_URL=http://api:5000
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - api
+    volumes:
+      - ./dashboard:/app
+    networks:
+      - cache-network
+
+volumes:
+  redis-data:
+
+networks:
+  cache-network:
+    driver: bridge

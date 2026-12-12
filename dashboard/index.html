@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Prompt Cache - Enterprise LLM prompt caching dashboard with real-time similarity matching, token savings, and cost analytics.">
+    <title>Smart Prompt Cache | Enterprise LLM Caching Dashboard</title>
+    <!-- Modern Sans-serif Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Ambient Glows -->
+    <div class="ambient-glow glow-top-left" aria-hidden="true"></div>
+    <div class="ambient-glow glow-bottom-right" aria-hidden="true"></div>
+
+    <div class="app-wrapper">
+        <!-- 1. HEADER SECTION -->
+        <header class="app-header" id="header-section">
+            <div class="header-brand">
+                <div class="brand-icon-wrapper" aria-hidden="true">
+                    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    <span class="icon-pulse"></span>
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-title">Smart Prompt <span class="gradient-text">Cache</span></h1>
+                    <span class="brand-badge">v1.0 • Enterprise</span>
+                </div>
+            </div>
+
+            <!-- Health & Time Indicators -->
+            <div class="header-status-group">
+                <div class="status-indicator-badge" id="api-status-badge" tabindex="0" role="status" aria-label="API Status: Checking">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span class="status-label" id="status-label">Checking API...</span>
+                    <span class="status-ping" id="status-ping">-- ms</span>
+                </div>
+
+                <div class="sync-clock" id="sync-clock-widget" title="Live sync timestamp">
+                    <svg class="clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <div class="clock-text">
+                        <span class="clock-time" id="clock-current-time">--:--:--</span>
+                        <span class="clock-last-sync" id="clock-last-sync">Synced just now</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Actions & Controls -->
+            <div class="header-actions">
+                <!-- Mode indicator button (Live vs Demo) -->
+                <button class="mode-pill-btn" id="mode-toggle-btn" title="Toggle Demo / Live API Mode" aria-label="Switch between Live and Demo modes">
+                    <span class="mode-indicator demo" id="mode-indicator-dot"></span>
+                    <span id="mode-text">Demo Mode</span>
+                </button>
+
+                <!-- Auto Refresh Toggle -->
+                <button class="icon-action-btn active" id="auto-refresh-btn" title="Toggle 2s Live Auto-Refresh (Active)" aria-label="Toggle auto-refresh">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                </button>
+
+                <!-- Theme Switcher -->
+                <button class="icon-action-btn" id="theme-toggle-btn" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <!-- Help / Tour -->
+                <button class="icon-action-btn" id="tour-btn" title="Interactive Guided Tour" aria-label="Start product tour">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </button>
+
+                <!-- Settings -->
+                <button class="icon-action-btn" id="settings-modal-btn" title="System Settings" aria-label="Open settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- 2. METRICS DASHBOARD (TOP ROW) -->
+        <section class="metrics-row" id="metrics-dashboard" aria-label="System Metrics Summary">
+            <!-- Metric 1: Total Requests -->
+            <div class="metric-card" id="card-total-requests" tabindex="0">
+                <div class="card-header">
+                    <div class="card-meta">
+                        <span class="card-label">Total Requests</span>
+                        <span class="card-trend positive" id="requests-trend">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                            <span id="requests-trend-val">+22.4%</span>
+                        </span>
+                    </div>
+                    <div class="card-icon blue-glow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="metric-total-requests">1,842</span>
+                    </div>
+                    <div class="metric-subtext">
+                        <span class="badge-sub miss-sub" id="metric-hits-misses-split">1,418 hits • 424 misses</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric 2: Cache Hit Rate (with Circular Gauve) -->
+            <div class="metric-card" id="card-hit-rate" tabindex="0">
+                <div class="card-header">
+                    <div class="card-meta">
+                        <span class="card-label">Cache Hit Rate</span>
+                        <span class="card-trend positive" id="hit-rate-trend">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                            <span>Optimal</span>
+                        </span>
+                    </div>
+                    <div class="card-icon green-glow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 14 14"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-body gauge-body">
+                    <div class="gauge-wrapper">
+                        <svg class="circular-gauge" viewBox="0 0 36 36">
+                            <path class="gauge-bg"
+                                d="M18 2.0845
+                                   a 15.9155 15.9155 0 0 1 0 31.831
+                                   a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="gauge-progress" id="gauge-progress-circle"
+                                stroke-dasharray="77.2, 100"
+                                d="M18 2.0845
+                                   a 15.9155 15.9155 0 0 1 0 31.831
+                                   a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="gauge-text-overlay">
+                            <span class="gauge-percentage" id="metric-hit-rate">77.0%</span>
+                        </div>
+                    </div>
+                    <div class="metric-subtext">
+                        <span class="badge-sub">Target: >75% semantic match</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric 3: Tokens Saved (with Sparkline) -->
+            <div class="metric-card" id="card-tokens-saved" tabindex="0">
+                <div class="card-header">
+                    <div class="card-meta">
+                        <span class="card-label">Tokens Saved</span>
+                        <span class="card-badge-pill purple-pill">Savings</span>
+                    </div>
+                    <div class="card-icon violet-glow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value-container">
+                        <span class="metric-value" id="metric-tokens-saved">842,520</span>
+                    </div>
+                    <!-- Micro-chart Sparkline -->
+                    <div class="sparkline-wrapper">
+                        <svg class="sparkline-svg" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true">
+                            <path id="sparkline-area" fill="rgba(139,92,246,0.2)" d="M0,28 L0,18 L20,15 L40,20 L60,11 L80,14 L100,6 L120,4 L120,28 Z" />
+                            <path id="sparkline-line" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" d="M0,18 L20,15 L40,20 L60,11 L80,14 L100,6 L120,4" />
+                        </svg>
+                    </div>
+                    <div class="metric-subtext">
+                        <span class="badge-sub">Avg ~594 tokens / hit</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metric 4: Cost Saved (Currency with Gradient Text) -->
+            <div class="metric-card" id="card-cost-saved" tabindex="0">
+                <div class="card-header">
+                    <div class="card-meta">
+                        <span class="card-label">Cost Saved</span>
+                        <span class="card-trend positive" id="cost-trend">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                            <span>Live ROI</span>
+                        </span>
+                    </div>
+                    <div class="card-icon cyan-glow" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value-container">
+                        <span class="metric-value gradient-cost" id="metric-cost-saved">$25.28</span>
+                    </div>
+                    <div class="metric-subtext">
+                        <span class="badge-sub">Cumulative API expense avoided</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MAIN CONTENT AREA (TWO COLUMNS: 70% LEFT, 30% RIGHT) -->
+        <main class="main-content-grid" id="main-content-section">
+            <!-- LEFT COLUMN (70%): Prompt Studio & Response Engine -->
+            <div class="left-column">
+                <!-- Prompt Input Card -->
+                <section class="panel-card prompt-card" id="prompt-input-panel">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <h2 class="panel-title">Prompt Studio</h2>
+                        </div>
+                        <div class="panel-tools">
+                            <button class="text-tool-btn" id="btn-sample-prompts" title="View sample prompt inspiration">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                </svg>
+                                <span>Inspirations</span>
+                            </button>
+                            <button class="text-tool-btn" id="btn-clear-input" title="Clear input textarea">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Inspiration Chips -->
+                    <div class="inspiration-chips" id="inspiration-chips-row">
+                        <span class="chip-label">Try:</span>
+                        <button class="prompt-chip" data-prompt="Explain how quantum computers differ from classical computers.">Quantum Computing</button>
+                        <button class="prompt-chip" data-prompt="Write a Python function to connect to Redis and set key with TTL.">Redis Connection Script</button>
+                        <button class="prompt-chip" data-prompt="What are the main differences between REST and GraphQL APIs?">REST vs GraphQL</button>
+                        <button class="prompt-chip" data-prompt="Write an efficient SQL query to find duplicate records in a table.">SQL Duplicates</button>
+                    </div>
+
+                    <!-- Textarea Container & Real-time Suggestions Wrapper -->
+                    <div class="textarea-relative-wrapper">
+                        <textarea 
+                            id="prompt-textarea" 
+                            class="prompt-textarea" 
+                            rows="4" 
+                            placeholder="Ask anything... (similar prompts will be served directly from semantic cache)"
+                            aria-label="LLM Prompt Input"
+                            maxlength="4000"
+                        ></textarea>
+
+                        <!-- Real-time Similarity Suggestions Dropdown (floating below textarea when user types) -->
+                        <div class="similarity-suggestions-dropdown hidden" id="similarity-suggestions-dropdown" role="listbox" aria-label="Cached prompt matches">
+                            <div class="suggestions-header">
+                                <div class="suggestions-title">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                    <span>Cached Semantic Matches Found</span>
+                                </div>
+                                <span class="suggestions-hint">Click to use</span>
+                            </div>
+                            <ul class="suggestions-list" id="suggestions-list">
+                                <!-- Populated dynamically by script.js -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Input Meta Info & Advanced Options Toggle -->
+                    <div class="prompt-meta-row">
+                        <div class="meta-counters">
+                            <span class="counter-badge" id="line-counter">Lines: 1</span>
+                            <span class="counter-badge" id="char-counter">0 / 4,000</span>
+                        </div>
+                        <button class="advanced-toggle-btn" id="advanced-toggle-btn" aria-expanded="false" aria-controls="advanced-options-panel">
+                            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                            <span>Advanced LLM Parameters</span>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Options Expandable Panel -->
+                    <div class="advanced-options-panel hidden" id="advanced-options-panel">
+                        <div class="options-grid">
+                            <div class="option-field">
+                                <label for="select-model" class="field-label">LLM Engine</label>
+                                <select id="select-model" class="field-select">
+                                    <option value="gpt-3.5-turbo" selected>gpt-3.5-turbo ($0.0015 / 1k)</option>
+                                    <option value="gpt-4">gpt-4 ($0.030 / 1k)</option>
+                                    <option value="gpt-4o-mini">gpt-4o-mini ($0.0006 / 1k)</option>
+                                    <option value="claude-3-5-sonnet">claude-3-5-sonnet ($0.003 / 1k)</option>
+                                </select>
+                            </div>
+
+                            <div class="option-field">
+                                <div class="slider-header">
+                                    <label for="input-temperature" class="field-label">Temperature</label>
+                                    <span class="slider-value" id="val-temperature">0.70</span>
+                                </div>
+                                <input type="range" id="input-temperature" class="field-slider" min="0" max="2" step="0.05" value="0.7">
+                            </div>
+
+                            <div class="option-field">
+                                <div class="slider-header">
+                                    <label for="input-max-tokens" class="field-label">Max Output Tokens</label>
+                                    <span class="slider-value" id="val-max-tokens">500</span>
+                                </div>
+                                <input type="range" id="input-max-tokens" class="field-slider" min="50" max="2000" step="50" value="500">
+                            </div>
+
+                            <div class="option-field">
+                                <div class="slider-header">
+                                    <label for="input-threshold" class="field-label">Similarity Threshold</label>
+                                    <span class="slider-value" id="val-threshold">0.85</span>
+                                </div>
+                                <input type="range" id="input-threshold" class="field-slider" min="0.70" max="0.99" step="0.01" value="0.85">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button Row -->
+                    <div class="submit-action-row">
+                        <div class="keyboard-hint">
+                            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit
+                        </div>
+                        <button class="primary-submit-btn" id="btn-submit-prompt">
+                            <span class="btn-spinner hidden" id="submit-spinner"></span>
+                            <span class="btn-text" id="submit-btn-text">
+                                <svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                                Run Prompt with Cache
+                            </span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Response Display Area -->
+                <section class="panel-card response-card" id="response-display-panel">
+                    <!-- Response Header -->
+                    <div class="response-header">
+                        <div class="response-title-group">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 17 10 11 4 5"></polyline>
+                                <line x1="12" y1="19" x2="20" y2="19"></line>
+                            </svg>
+                            <h2 class="panel-title">Response Output</h2>
+                        </div>
+
+                        <!-- Dynamic Badges & Copy Button -->
+                        <div class="response-actions-group" id="response-meta-actions">
+                            <span class="status-pill hit-pill hidden" id="badge-cache-hit">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                                <span id="badge-similarity-text">Cache Hit (96.2%)</span>
+                            </span>
+
+                            <span class="status-pill miss-pill hidden" id="badge-cache-miss">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                </svg>
+                                <span>Cache Miss (Live LLM)</span>
+                            </span>
+
+                            <span class="cache-age-tag hidden" id="badge-cache-age">Cached 2m ago</span>
+
+                            <button class="copy-btn" id="btn-copy-response" title="Copy response to clipboard" aria-label="Copy to clipboard">
+                                <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span id="copy-btn-text">Copy</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Performance Stats Banner (Visible when response loaded) -->
+                    <div class="performance-stats-strip hidden" id="response-stats-strip">
+                        <div class="stat-pill">
+                            <span class="stat-name">Latency</span>
+                            <span class="stat-val highlight-green" id="resp-latency">14 ms</span>
+                        </div>
+                        <div class="stat-pill">
+                            <span class="stat-name">Tokens Saved</span>
+                            <span class="stat-val" id="resp-tokens-saved">480</span>
+                        </div>
+                        <div class="stat-pill">
+                            <span class="stat-name">Cost Avoided</span>
+                            <span class="stat-val highlight-cyan" id="resp-cost-saved">$0.0072</span>
+                        </div>
+                        <div class="stat-pill">
+                            <span class="stat-name">Model</span>
+                            <span class="stat-val" id="resp-model-tag">gpt-3.5-turbo</span>
+                        </div>
+                    </div>
+
+                    <!-- Response Body Container -->
+                    <div class="response-body-wrapper">
+                        <!-- 1. Empty Placeholder State -->
+                        <div class="empty-state-view" id="response-empty-state">
+                            <div class="empty-icon-pulse">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                                </svg>
+                            </div>
+                            <h3 class="empty-title">Ready for prompt processing</h3>
+                            <p class="empty-desc">
+                                Type any query or click an inspiration chip above. Prompts with &ge; 85% semantic cosine similarity return cached answers in milliseconds without incurring LLM token costs.
+                            </p>
+                        </div>
+
+                        <!-- 2. Loading Skeleton State -->
+                        <div class="loading-skeleton-view hidden" id="response-skeleton-state">
+                            <div class="skeleton-header-shimmer">
+                                <div class="skeleton-pill shimmer"></div>
+                                <div class="skeleton-pill shimmer" style="width: 120px;"></div>
+                            </div>
+                            <div class="skeleton-line shimmer" style="width: 90%;"></div>
+                            <div class="skeleton-line shimmer" style="width: 98%;"></div>
+                            <div class="skeleton-line shimmer" style="width: 85%;"></div>
+                            <div class="skeleton-code-box shimmer"></div>
+                            <div class="skeleton-line shimmer" style="width: 70%;"></div>
+                        </div>
+
+                        <!-- 3. Active Response View (rendered markdown / code) -->
+                        <div class="active-response-view hidden" id="response-content-view">
+                            <!-- Populated dynamically with formatted text/code -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN (30%): Cache Analytics & Performance -->
+            <div class="right-column">
+                <!-- Cache Status & Memory Panel -->
+                <section class="panel-card cache-status-panel" id="cache-status-section">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                            </svg>
+                            <h2 class="panel-title">Cache Status</h2>
+                        </div>
+                        <button class="danger-btn-mini" id="btn-open-clear-cache" title="Clear Redis Cache">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2 2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            <span>Clear</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <span class="status-label">Cached Prompts</span>
+                                    <span class="status-value" id="stat-cached-prompts">48</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">Memory Usage</span>
+                                    <span class="status-value" id="stat-memory-usage">4.2 MB</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">Redis Utilization</span>
+                                    <div class="progress-bar">
+                                        <div class="progress-bg" id="redis-progress-bg"></div>
+                                        <div class="progress-fill" id="redis-progress-fill"></div>
+                                    </div>
+                                    <span class="status-percent" id="redis-mem-pct">60%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Recent Activity -->
+                <section class="panel-card activity-panel" id="activity-section">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 8 12 16 20 8"></polyline>
+                            </svg>
+                            <h2 class="panel-title">Recent Activity</h2>
+                        </div>
+                        <div class="panel-body">
+                            <div class="activity-stream" id="activity-stream">
+                                <!-- Populated dynamically by script.js -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Analytics Charts -->
+                <section class="panel-card analytics-panel" id="analytics-section">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            </svg>
+                            <h2 class="panel-title">Analytics</h2>
+                        </div>
+                        <div class="panel-tabs">
+                            <button class="tab-btn active" id="tab-trend" data-tab="trend">Trend</button>
+                            <button class="tab-btn" id="tab-distribution" data-tab="distribution">Distribution</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="chart-container">
+                            <canvas id="mainAnalyticsCanvas" width="400" height="200"></canvas>
+                        </div>
+                        <div class="chart-legend" id="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color hit"></span>
+                                <span class="legend-label">Cache Hits</span>
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color miss"></span>
+                                <span class="legend-label">Cache Misses</span>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Export & Controls -->
+                <section class="panel-card controls-panel" id="controls-section">
+                    <div class="panel-header">
+                        <div class="panel-title-group">
+                            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="4 14 10 18 16 10"></polyline>
+                            </svg>
+                            <h2 class="panel-title">Export & Controls</h2>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="controls-grid">
+                            <button class="primary-btn" id="btn-export-data">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                </svg>
+                                Export Data
+                            </button>
+                            <button class="secondary-btn" id="btn-reset-cache">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="1 12 12 3 23 12"></polyline>
+                                </svg>
+                                Reset Cache
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

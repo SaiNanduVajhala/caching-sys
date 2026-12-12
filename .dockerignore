@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+*.log
+*.pid
+*.bak
+*.backup
+dashboard-backup
+docs
+tests
