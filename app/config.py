@@ -14,6 +14,17 @@ class Config:
     # Cache settings
     SIMILARITY_THRESHOLD = float(os.getenv("SIMILARITY_THRESHOLD", 0.85))
     CACHE_TTL = 86400 * 30  # 30 days in seconds
+    # Semantic matching is opt-in (default: false)
+    CACHE_SEMANTIC_ENABLED = os.getenv("CACHE_SEMANTIC_ENABLED", "false").lower() == "true"
+    # Maximum entries in fallback in-memory cache
+    MAX_FALLBACK_ENTRIES = int(os.getenv("MAX_FALLBACK_ENTRIES", 1000))
+    # Cache version for key namespacing
+    CACHE_VERSION = "v1"
+    # Key namespace prefix
+    CACHE_NAMESPACE = "prompt-cache"
+
+    # Admin API key for destructive operations
+    ADMIN_API_KEY = os.getenv("ADMIN_API_KEY")
 
     # Logging
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")

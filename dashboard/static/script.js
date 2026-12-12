@@ -1,11 +1,20 @@
 let performanceChart = null;
 let breakdownChart = null;
+let consecutiveFailures = 0;
+const MAX_FAILURES_BEFORE_ALERT = 3;
 
 // Fetch metrics and update dashboard
 async function updateMetrics() {
     try {
         const response = await fetch('/api/metrics');
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
         const data = await response.json();
+        consecutiveFailures = 0;
+        hideErrorState();
 
         // Update metric cards
         document.getElementById('total-requests').textContent = data.total_requests;
@@ -18,12 +27,32 @@ async function updateMetrics() {
         // Update charts
         updateCharts(data);
     } catch (error) {
+        consecutiveFailures++;
         console.error('Error fetching metrics:', error);
+
+        if (consecutiveFailures >= MAX_FAILURES_BEFORE_ALERT) {
+            showErrorState('Unable to fetch metrics. Dashboard may be disconnected.');
+        }
+    }
+}
+
+function showErrorState(message) {
+    const errorBanner = document.getElementById('error-banner');
+    if (errorBanner) {
+        errorBanner.textContent = message;
+        errorBanner.style.display = 'block';
+    }
+}
+
+function hideErrorState() {
+    const errorBanner = document.getElementById('error-banner');
+    if (errorBanner) {
+        errorBanner.style.display = 'none';
     }
 }
 
 function updateCharts(data) {
-    // Performance chart
+    // Performance chart (doughnut)
     const performanceCtx = document.getElementById('performanceChart').getContext('2d');
 
     if (performanceChart) {
@@ -54,23 +83,23 @@ function updateCharts(data) {
         });
     }
 
-    // Breakdown chart
+    // Breakdown chart (horizontal bar)
     const breakdownCtx = document.getElementById('breakdownChart').getContext('2d');
 
     if (breakdownChart) {
         breakdownChart.data.datasets[0].data = [
             data.total_tokens_saved,
-            data.total_cost_saved
+            data.total_cost_saved * 10000 // Scale for visibility (cost in cents)
         ];
         breakdownChart.update();
     } else {
         breakdownChart = new Chart(breakdownCtx, {
             type: 'bar',
             data: {
-                labels: ['Tokens Saved', 'Cost Saved ($)'],
+                labels: ['Tokens Saved', 'Cost Saved (¢)'],
                 datasets: [{
                     label: 'Savings',
-                    data: [data.total_tokens_saved / 1000, data.total_cost_saved * 1000], // Scale for visibility
+                    data: [data.total_tokens_saved, data.total_cost_saved * 10000],
                     backgroundColor: ['#667eea', '#764ba2'],
                     borderRadius: 5,
                     borderColor: '#fff',
@@ -84,6 +113,11 @@ function updateCharts(data) {
                 plugins: {
                     legend: {
                         display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true
                     }
                 }
             }
